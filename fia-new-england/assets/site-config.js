@@ -71,7 +71,10 @@ window.FIA = {
   ],
 
   // Newest first. { date: "2026-08-15", title: "...", source: "...", url: "https://..." }
-  news: { press: [], coverage: [], mentions: [], chronicles: [] },
+  news: { press: [], coverage: [], mentions: [] },
+
+  // FIA-Chronicles publications are managed at /admin and stored in chronicles/library.json
+
   videos: [],             // { title: "...", url: "https://youtube.com/..." }
   gallery: [],            // { src: "images/...", caption: "..." }
 

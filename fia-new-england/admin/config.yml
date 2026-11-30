@@ -1,0 +1,81 @@
+# FIA-Chronicles admin screen (Decap CMS), served at /admin on Netlify.
+# Admins sign in with Netlify Identity; each save is committed to the GitHub repository
+# and Netlify republishes the site automatically.
+backend:
+  name: git-gateway
+  branch: main
+
+site_url: /
+display_url: /
+locale: en
+
+# Uploaded PDFs and cover images (paths are from the repository root / the published site)
+media_folder: fia-new-england/chronicles/files
+public_folder: chronicles/files
+
+collections:
+  - name: chronicles
+    label: FIA-Chronicles
+    description: Add, replace or remove publications shown on the FIA-Chronicles page.
+    editor:
+      preview: false
+    files:
+      - name: library
+        label: Publication library
+        file: fia-new-england/chronicles/library.json
+        format: json
+        fields:
+          - name: publications
+            label: Publications
+            label_singular: Publication
+            widget: list
+            collapsed: true
+            add_to_top: true
+            summary: "{{fields.date}}  {{fields.title}}"
+            fields:
+              - name: title
+                label: Title
+                widget: string
+              - name: id
+                label: Link name
+                widget: string
+                hint: "Short name for this publication's web address, e.g. 2026-diwali-souvenir. Use lowercase letters, numbers and dashes, and keep it unique."
+                pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', "Use lowercase letters, numbers and single dashes only"]
+              - name: date
+                label: Publication date
+                widget: datetime
+                date_format: "MMMM D, YYYY"
+                time_format: false
+                format: "YYYY-MM-DD"
+                picker_utc: true
+              - name: category
+                label: Category
+                widget: select
+                options: ["Newsletter", "Magazine", "Event Publication", "Annual Report", "Commemorative Edition", "Other"]
+              - name: event
+                label: Event
+                widget: string
+                required: false
+                hint: "Optional, e.g. India Day Parade 2026. Visitors can filter by event."
+              - name: description
+                label: Short description
+                widget: text
+                required: false
+                hint: "One or two sentences shown under the cover."
+              - name: pdf
+                label: PDF file
+                widget: file
+                hint: "Upload the PDF. To replace a publication, choose a new file here and publish."
+                media_library:
+                  config:
+                    multiple: false
+              - name: cover
+                label: Cover image
+                widget: image
+                required: false
+                hint: "Optional. If empty, the first page of the PDF is used as the cover."
+              - name: keywords
+                label: Search keywords
+                widget: string
+                required: false
+                hint: "Optional extra words visitors might search for, e.g. names, places or themes."

@@ -1,0 +1,9 @@
+# Netlify publishes the FIA New England website from this folder.
+[build]
+  publish = "fia-new-england"
+
+# Always fetch the latest publication list
+[[headers]]
+  for = "/chronicles/library.json"
+  [headers.values]
+    Cache-Control = "no-cache"

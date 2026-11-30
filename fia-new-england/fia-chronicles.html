@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIA-Chronicles | FIA New England</title>
+<meta name="description" content="FIA-Chronicles: newsletters, magazines, event publications, annual reports and commemorative editions from FIA New England, readable as flip books.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/site-config.js"></script>
+<script src="assets/site.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script src="assets/flipbook.js"></script>
+</head>
+<body>
+<fia-header></fia-header>
+<noscript><p class="wrap"><a href="index.html">Home</a> | <a href="about.html">About Us</a> | <a href="our-work.html">Our Work</a> | <a href="programs-events.html">Programs &amp; Events</a> | <a href="news-media.html">News &amp; Media</a> | <a href="fia-chronicles.html">FIA-Chronicles</a> | <a href="get-involved.html">Get Involved</a> | <a href="donate.html">Donate</a> | <a href="contact.html">Contact Us</a></p></noscript>
+
+<main id="main">
+<div class="band chron-band"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / FIA-Chronicles</nav>
+  <h1>FIA-Chronicles</h1>
+  <p>The digital library of FIA New England: newsletters, magazines, event publications, annual reports and commemorative editions that record our community's service, celebrations and achievements.</p>
+  <p class="chron-count" id="lib-count"></p>
+</div></div>
+
+<!-- Newest publication -->
+<section class="chron-feature-wrap" id="feature-section" hidden>
+  <div class="wrap" id="feature"></div>
+</section>
+
+<!-- Search and archive -->
+<section class="chron-archive" id="archive">
+  <div class="wrap">
+    <div class="section-head"><h2>Browse the archive</h2></div>
+    <form class="chron-filters" id="filters" role="search" onsubmit="return false">
+      <div class="f-search"><label for="q">Search</label><input id="q" type="search" placeholder="Title, year, event or keyword" autocomplete="off"></div>
+      <div><label for="f-year">Year</label><select id="f-year"><option value="">All years</option></select></div>
+      <div><label for="f-cat">Category</label><select id="f-cat"><option value="">All categories</option></select></div>
+      <div><label for="f-event">Event</label><select id="f-event"><option value="">All events</option></select></div>
+      <button class="btn btn-ghost" type="reset" id="f-clear">Clear</button>
+    </form>
+    <p class="chron-results" id="results" role="status"></p>
+    <div id="shelves"></div>
+  </div>
+</section>
+</main>
+
+<!-- Reader -->
+<dialog id="reader" class="reader" aria-labelledby="r-title">
+  <div class="r-bar">
+    <div class="r-meta"><h2 id="r-title"></h2><p id="r-sub"></p></div>
+    <div class="r-tools" role="toolbar" aria-label="Reader controls">
+      <div class="r-group">
+        <button type="button" class="r-btn" id="r-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <label class="r-pagenum"><span class="sr-only">Page number</span><input id="r-num" type="number" min="1" inputmode="numeric"> <span id="r-of"></span></label>
+        <button type="button" class="r-btn" id="r-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="r-group">
+        <button type="button" class="r-btn" id="r-out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M16.5 16.5L21 21"/></svg></button>
+        <span class="r-zoom" id="r-zoom-level" aria-live="polite">100%</span>
+        <button type="button" class="r-btn" id="r-in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M16.5 16.5L21 21"/></svg></button>
+      </div>
+      <div class="r-group">
+        <button type="button" class="r-btn" id="r-full" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <a class="r-btn" id="r-download" href="#" download aria-label="Download PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+        <button type="button" class="r-btn" id="r-close" aria-label="Close reader"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="r-stage" id="r-stage">
+    <div id="r-book" class="r-book" tabindex="-1"></div>
+    <div id="r-zoomed" class="r-zoomed" hidden></div>
+    <p class="r-status" id="r-status" role="status"></p>
+  </div>
+  <p class="r-hint">Drag or tap a page corner, swipe, or use the arrow keys to turn pages.</p>
+</dialog>
+
+<fia-footer></fia-footer>
+</body>
+</html>

@@ -20,7 +20,8 @@
       ["India Day Parade", "#parade"], ["Diwali", "#diwali"], ["International Women's Day", "#women"], ["Health Camps", "#camps"]]],
     ["News & Media", "news-media.html", [
       ["Press Releases", "#press"], ["News Coverage", "#coverage"], ["Photo Gallery", "#photos"],
-      ["Video Gallery", "#videos"], ["FIA Chronicles", "#chronicles"], ["Media Mentions", "#mentions"]]],
+      ["Video Gallery", "#videos"], ["FIA Chronicles", "fia-chronicles.html"], ["Media Mentions", "#mentions"]]],
+    ["FIA-Chronicles", "fia-chronicles.html"],
     ["Get Involved", "get-involved.html", [
       ["Become a Volunteer", "#volunteer"], ["Membership", "#membership"], ["Become a Partner", "#partner"],
       ["Corporate Sponsorship", "#sponsorship"], ["Community Collaboration", "#collaboration"]]],
@@ -36,7 +37,7 @@
   customElements.define("fia-header", class extends HTMLElement {
     connectedCallback() {
       const item = ([label, page, subs], i) => {
-        const cur = page === here || subs?.some(s => s[1] === here);
+        const cur = page === here || (!NAV.some(n => n[1] === here) && subs?.some(s => s[1] === here));
         const link = `<a href="${page}"${cur ? ' aria-current="page"' : ""}${label === "Donate" ? ' class="btn"' : ""}>${esc(label)}</a>`;
         if (!subs) return `<li><div class="top">${link}</div></li>`;
         const list = subs.map(([t, h]) => `<li><a href="${h[0] === "#" ? page + h : h}"${h[0] === "#" ? "" : ' class="page"'}>${esc(t)}</a></li>`).join("");
@@ -89,7 +90,7 @@
         <div class="foot-news"><h2>Event news in your inbox</h2><form data-kind="newsletter"><label class="sr-only" for="news-email">Email address</label><input id="news-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email"><button class="btn" type="submit">Subscribe</button><p class="form-note" role="status"></p></form></div>
         <div class="foot-grid">
           <div>${brand}<p>A 501(c)(3) non-profit organization celebrating Indian heritage and serving communities across New England.</p></div>
-          <div><h3>Explore</h3>${ul(NAV.slice(0, 5).map(n => [n[0], n[1]]))}</div>
+          <div><h3>Explore</h3>${ul(NAV.slice(0, 6).map(n => [n[0], n[1]]))}</div>
           <div><h3>Take part</h3>${ul([["Volunteer", "get-involved.html#volunteer"], ["Membership", "get-involved.html#membership"], ["Sponsorship", "get-involved.html#sponsorship"], ["Donate", "donate.html"], ["Contact Us", "contact.html"]])}</div>
           <div><h3>Contact and nonprofit information</h3><ul><li>${contactValue.address()}</li><li>${contactValue.email()}</li><li>${contactValue.phone()}</li><li>EIN: ${contactValue.ein()}</li><li><a href="transparency.html">Transparency &amp; Governance</a></li></ul></div>
           <div><h3>Follow</h3><ul>${Object.entries(F.social).map(([n, u]) => `<li>${u ? `<a href="${esc(u)}">${esc(n)}</a>` : todo(n)}</li>`).join("")}</ul></div>
@@ -125,6 +126,7 @@
     partners: () => F.partners.length ? F.partners.map(p => `<a class="partner" href="${esc(p.url || "#")}">${p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.name)}" loading="lazy">` : esc(p.name)}</a>`).join("")
       : Array(4).fill('<div class="partner empty">Partner logo to be added</div>').join(""),
     news: el => rows(F.news[el.dataset.group], newsRow, el.dataset.none),
+    chronicles: () => "",   // filled in once chronicles/library.json loads
     videos: () => rows(F.videos, v => newsRow({ ...v, source: "Video" }), "Videos will be posted here."),
     documents: () => rows(F.documents, d => `<li><div><strong>${esc(d.title)}</strong><span>${esc(d.note)}</span></div>${d.url ? `<a class="link" href="${esc(d.url)}">View<span class="sr-only"> ${esc(d.title)}</span></a>` : todo("Document to be added")}</li>`, ""),
     latest: el => {
@@ -179,6 +181,9 @@
     } else note.textContent = "This form is not connected yet, so nothing was sent.";
   }
 
+  // Netlify Identity invite and password-reset links land on the site with a token; finish them in /admin
+  if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash) && !location.pathname.includes("/admin")) location.replace("admin/" + location.hash);
+
   document.addEventListener("submit", submit);
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[data-render]").forEach(el => { el.innerHTML = render[el.dataset.render](el); });
@@ -188,6 +193,11 @@
       if (src) el.insertAdjacentHTML("afterbegin", `<img src="${esc(src)}" alt="" loading="lazy">`);
     });
     hero();
+    const shelf = document.querySelector('[data-render="chronicles"]');
+    if (shelf) fetch("chronicles/library.json").then(r => r.json()).then(d => d.publications).catch(() => []).then(list => {
+      list = [...list].sort((a, b) => String(b.date).localeCompare(a.date)).slice(0, 5);
+      shelf.innerHTML = rows(list, c => `<li><div><strong>${esc(c.title)}</strong><span>${esc([c.category, c.date && fmt(c.date, { month: "long", year: "numeric" })].filter(Boolean).join(", "))}</span></div><a class="link" href="fia-chronicles.html?read=${encodeURIComponent(c.id)}">Read<span class="sr-only"> ${esc(c.title)}</span></a></li>`, "Publications will be posted here.");
+    });
     const q = new URLSearchParams(location.search), topic = document.querySelector("select[name=topic]");
     if (topic && [...topic.options].some(o => o.value === q.get("topic"))) topic.value = q.get("topic");
     const msg = document.querySelector("textarea[name=message]");
